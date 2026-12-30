@@ -4,16 +4,17 @@ These keep the module easy to move into the live portal. Please follow them on e
 
 ## Git
 
-1. All three of you work in **this one repo**.
+1. Both of you work in **this one repo**.
 2. Never push to `main`. Make a branch per task: `feature/<page>-<what>` (e.g. `feature/validator-expiry-check`).
 3. Open a Pull Request into `main` and ask one teammate to review. The mentor merges.
 4. Pull `main` every morning (`git pull origin main`) before you start, to avoid conflicts.
 5. Small PRs (one page or one feature) are much easier to review than big ones.
 
-Suggested split (agree among yourselves):
-- Person A: 01 Checklist Builder, 03 Eligibility Checker, 08 Template Library
-- Person B: 02 Document Validator, 04 Red-Flag Detection, 05 Version Control
-- Person C: 06 Sign-off Workflow, 07 Error Reports, backend + `docs/API.md`
+Suggested split (agree between you):
+- Person A: 01 Checklist Builder, 02 Document Validator, 03 Eligibility Checker, 04 Red-Flag Detection
+- Person B: 05 Version Control, 06 Sign-off Workflow, 07 Error Reports, 08 Template Library
+- Backend: whoever builds a page also adds its endpoint (routes + controller + `docs/API.md`).
+- Shared files (`types.ts`, `api.ts`, `mock/seed.json`) are edited by both - keep those changes small and pull `main` often.
 
 ## Where code goes
 
