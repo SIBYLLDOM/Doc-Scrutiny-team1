@@ -1,0 +1,53 @@
+{
+  "_note": "ALL MADE-UP DEMO DATA. No real company, buyer, person or tender. The backend reads this same file as its starting data.",
+  "tenders": [
+    { "id": "GEM_2027_B_1000001", "bidNumber": "GEM/2027/B/1000001", "title": "Supply of Surgical Sutures (Absorbable)", "buyer": "District Hospital, Sampleton", "portal": "GeM", "endDate": "2027-02-05T15:00:00+05:30", "emdAmount": 50000 },
+    { "id": "GEM_2027_B_1000002", "bidNumber": "GEM/2027/B/1000002", "title": "Fully Automated Biochemistry Analyzer with Reagents", "buyer": "Government Medical College, Demo Nagar", "portal": "GeM", "endDate": "2027-02-12T17:00:00+05:30", "emdAmount": 175000 },
+    { "id": "2027_DEMO_55001_1", "bidNumber": "2027_DEMO_55001_1", "title": "Rate Contract for Orthopaedic Implants", "buyer": "State Medical Services Corporation (Demo)", "portal": "State NIC", "endDate": "2027-02-20T11:00:00+05:30", "emdAmount": 200000 }
+  ],
+  "checklist": [
+    { "id": "c1", "tenderId": "GEM_2027_B_1000001", "title": "OEM Authorization Letter", "clauseRef": "ATC clause 3", "source": "ATC", "mandatory": true, "status": "verified", "documentId": "d1" },
+    { "id": "c2", "tenderId": "GEM_2027_B_1000001", "title": "Valid ISO 13485 certificate", "clauseRef": "ATC clause 4.2", "source": "ATC", "mandatory": true, "status": "uploaded", "documentId": "d2" },
+    { "id": "c3", "tenderId": "GEM_2027_B_1000001", "title": "Valid Drug / Manufacturing Licence", "clauseRef": "ATC clause 4.3", "source": "ATC", "mandatory": true, "status": "uploaded", "documentId": "d3" },
+    { "id": "c4", "tenderId": "GEM_2027_B_1000001", "title": "Turnover certificate from CA (last 3 years)", "clauseRef": "Bid document - Eligibility", "source": "Bid document", "mandatory": true, "status": "pending", "documentId": null },
+    { "id": "c5", "tenderId": "GEM_2027_B_1000001", "title": "Undertaking - not blacklisted", "clauseRef": "ATC clause 7", "source": "ATC", "mandatory": true, "status": "pending", "documentId": null },
+    { "id": "c6", "tenderId": "GEM_2027_B_1000001", "title": "Product catalogue / brochure", "clauseRef": "Bid document - Technical", "source": "Bid document", "mandatory": false, "status": "uploaded", "documentId": "d4" },
+    { "id": "c7", "tenderId": "GEM_2027_B_1000002", "title": "Installation & training undertaking", "clauseRef": "ATC clause 9", "source": "ATC", "mandatory": true, "status": "pending", "documentId": null }
+  ],
+  "documents": [
+    { "id": "d1", "tenderId": "GEM_2027_B_1000001", "name": "Authorization_Letter_signed.pdf", "docType": "Authorization Letter", "sizeKb": 412, "uploadedBy": "Asha (Doc Executive)", "uploadedAt": "2027-01-28T10:12:00+05:30", "version": 2, "validation": "passed", "checks": [ { "rule": "File is PDF", "ok": true }, { "rule": "Size under 5 MB", "ok": true }, { "rule": "Tender number matches", "ok": true }, { "rule": "Signed and stamped", "ok": true } ], "expiresOn": null },
+    { "id": "d2", "tenderId": "GEM_2027_B_1000001", "name": "ISO_13485_Certificate.pdf", "docType": "ISO Certificate", "sizeKb": 980, "uploadedBy": "Asha (Doc Executive)", "uploadedAt": "2027-01-28T10:20:00+05:30", "version": 1, "validation": "warnings", "checks": [ { "rule": "File is PDF", "ok": true }, { "rule": "Size under 5 MB", "ok": true }, { "rule": "Valid on bid end date", "ok": false, "message": "Expires 10-Feb-2027 - only 5 days after bid end" } ], "expiresOn": "2027-02-10" },
+    { "id": "d3", "tenderId": "GEM_2027_B_1000001", "name": "Manufacturing_Licence.pdf", "docType": "Drug / Manufacturing Licence", "sizeKb": 1530, "uploadedBy": "Ravi (Tender Executive)", "uploadedAt": "2027-01-29T09:05:00+05:30", "version": 1, "validation": "failed", "checks": [ { "rule": "File is PDF", "ok": true }, { "rule": "Valid on bid end date", "ok": false, "message": "Expired on 15-Jan-2027" }, { "rule": "Company name matches profile", "ok": false, "message": "Licence says 'Demo Supplies Ltd', profile says 'Demo Supplier Pvt Ltd'" } ], "expiresOn": "2027-01-15" },
+    { "id": "d4", "tenderId": "GEM_2027_B_1000001", "name": "Catalogue_Sutures.pdf", "docType": "Catalogue", "sizeKb": 6200, "uploadedBy": "Ravi (Tender Executive)", "uploadedAt": "2027-01-29T09:30:00+05:30", "version": 1, "validation": "warnings", "checks": [ { "rule": "File is PDF", "ok": true }, { "rule": "Size under 5 MB", "ok": false, "message": "6.1 MB - GeM limit is 5 MB, compress it" } ], "expiresOn": null }
+  ],
+  "eligibility": [
+    { "id": "e1", "tenderId": "GEM_2027_B_1000001", "criterion": "Average annual turnover (last 3 years)", "required": ">= Rs 50 Lakh", "ourValue": "Rs 1.2 Crore", "evidenceDocId": null, "result": "needs_review" },
+    { "id": "e2", "tenderId": "GEM_2027_B_1000001", "criterion": "Years of past experience", "required": ">= 3 years", "ourValue": "8 years", "evidenceDocId": null, "result": "meets" },
+    { "id": "e3", "tenderId": "GEM_2027_B_1000001", "criterion": "MSE / Startup exemption", "required": "Certificate if claiming exemption", "ourValue": "Not claimed", "evidenceDocId": null, "result": "meets" },
+    { "id": "e4", "tenderId": "GEM_2027_B_1000001", "criterion": "OEM authorization", "required": "Mandatory for resellers", "ourValue": "Uploaded (v2)", "evidenceDocId": "d1", "result": "meets" }
+  ],
+  "redFlags": [
+    { "id": "r1", "tenderId": "GEM_2027_B_1000001", "documentId": "d3", "severity": "high", "kind": "expired", "message": "Manufacturing licence expired on 15-Jan-2027; bid ends 05-Feb-2027.", "resolved": false },
+    { "id": "r2", "tenderId": "GEM_2027_B_1000001", "documentId": "d3", "severity": "high", "kind": "mismatch", "message": "Company name on licence does not match company profile.", "resolved": false },
+    { "id": "r3", "tenderId": "GEM_2027_B_1000001", "documentId": "d2", "severity": "medium", "kind": "expiring_soon", "message": "ISO certificate expires 5 days after bid end - renew before award.", "resolved": false },
+    { "id": "r4", "tenderId": "GEM_2027_B_1000001", "documentId": null, "severity": "medium", "kind": "missing", "message": "Mandatory 'Turnover certificate from CA' not uploaded.", "resolved": false }
+  ],
+  "versions": [
+    { "id": "v1", "documentId": "d1", "version": 1, "fileName": "Authorization_Letter.pdf", "uploadedBy": "Asha (Doc Executive)", "uploadedAt": "2027-01-27T16:40:00+05:30", "note": "First draft, unsigned", "isCurrent": false },
+    { "id": "v2", "documentId": "d1", "version": 2, "fileName": "Authorization_Letter_signed.pdf", "uploadedBy": "Asha (Doc Executive)", "uploadedAt": "2027-01-28T10:12:00+05:30", "note": "Signed and stamped", "isCurrent": true }
+  ],
+  "signOff": [
+    { "id": "s1", "tenderId": "GEM_2027_B_1000001", "order": 1, "role": "Document Executive", "person": "Asha", "state": "approved", "remark": "All uploaded", "at": "2027-01-29T11:00:00+05:30" },
+    { "id": "s2", "tenderId": "GEM_2027_B_1000001", "order": 2, "role": "Tender Executive", "person": "Ravi", "state": "waiting", "remark": "", "at": null },
+    { "id": "s3", "tenderId": "GEM_2027_B_1000001", "order": 3, "role": "Tender Admin", "person": "Meena", "state": "waiting", "remark": "", "at": null }
+  ],
+  "errorReports": [
+    { "id": "x1", "tenderId": "GEM_2027_B_1000001", "bidNumber": "GEM/2027/B/1000001", "documentName": "Manufacturing_Licence.pdf", "error": "Expired licence attached", "caughtBy": "Doc Scrutiny", "stage": "Before submission", "reportedAt": "2027-01-29T09:06:00+05:30" },
+    { "id": "x2", "tenderId": "DEMO_OLD_1", "bidNumber": "GEM/2026/B/9999001", "documentName": "Undertaking.pdf", "error": "Undertaking not on letterhead - bid rejected in technical evaluation", "caughtBy": "Portal rejection", "stage": "After submission", "reportedAt": "2026-12-18T14:30:00+05:30" }
+  ],
+  "templates": [
+    { "id": "t1", "name": "Authorization Letter - standard", "docType": "Authorization Letter", "description": "OEM authorizes a distributor for one tender.", "placeholders": ["{{tender_no}}", "{{buyer}}", "{{distributor_name}}", "{{date}}"], "updatedAt": "2027-01-10T12:00:00+05:30", "updatedBy": "Meena" },
+    { "id": "t2", "name": "Undertaking - not blacklisted", "docType": "Undertaking", "description": "Self-declaration that the bidder is not blacklisted.", "placeholders": ["{{company_name}}", "{{tender_no}}", "{{date}}"], "updatedAt": "2027-01-12T12:00:00+05:30", "updatedBy": "Meena" },
+    { "id": "t3", "name": "Compliance Statement", "docType": "Compliance Sheet", "description": "Clause-by-clause compliance table.", "placeholders": ["{{tender_no}}", "{{items_table}}"], "updatedAt": "2027-01-15T12:00:00+05:30", "updatedBy": "Ravi" }
+  ]
+}
