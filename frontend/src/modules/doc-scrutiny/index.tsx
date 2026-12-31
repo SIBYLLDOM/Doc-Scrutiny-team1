@@ -1,4 +1,3 @@
-
 import { NavLink, Outlet, Route, Routes } from 'react-router-dom';
 import { LayoutGrid } from 'lucide-react';
 import { PAGES } from './meta';
@@ -29,12 +28,16 @@ function ModuleLayout() {
     <TenderProvider>
       <div className="space-y-5">
         <nav className="card p-2 flex gap-1 overflow-x-auto">
-          <NavLink to="" end className={tab}>
+          <NavLink to="/tenders/workdesk/doc-scrutiny" end className={tab}>
             <LayoutGrid size={15} /> Overview
           </NavLink>
 
           {PAGES.map((p) => (
-            <NavLink key={p.path} to={p.path} className={tab}>
+            <NavLink
+              key={p.path}
+              to={`/tenders/workdesk/doc-scrutiny/${p.path}`}
+              className={tab}
+            >
               <p.icon size={15} /> {p.title}
             </NavLink>
           ))}
