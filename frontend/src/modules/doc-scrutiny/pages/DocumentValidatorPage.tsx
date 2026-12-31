@@ -1,8 +1,10 @@
+
 import { useEffect, useState } from 'react';
-import { Upload, ShieldCheck, CheckCircle2, XCircle } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { Upload, ShieldCheck, CheckCircle2, XCircle, FileText } from 'lucide-react';
 import { Badge, Button, FileUploadField, Modal, Table } from '../../../components/ui';
 import type { ColumnDef } from '../../../components/ui';
-import { PageHeader, TodoNote } from '../components/PageHeader';
+import { PageHeader } from '../components/PageHeader';
 import { useTender } from '../components/TenderContext';
 import { listDocuments, uploadDocument, validateDocument } from '../api';
 import type { ScrutinyDocument, ValidationState } from '../types';
@@ -17,65 +19,276 @@ const STATE: Record<ValidationState, { label: string; variant: 'gray' | 'success
 
 export default function DocumentValidatorPage() {
   const { tender } = useTender();
+
+  const [searchParams] = useSearchParams();
+  const documentId = searchParams.get('documentId');
+
   const [docs, setDocs] = useState<ScrutinyDocument[]>([]);
   const [open, setOpen] = useState<ScrutinyDocument | null>(null);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [docType, setDocType] = useState('');
+  const [error, setError] = useState('');
+  const [previewUrls, setPreviewUrls] = useState<Record<string, string>>({});
 
-  useEffect(() => { if (tender) listDocuments(tender.id).then(setDocs); }, [tender]);
+  useEffect(() => {
+    if (tender) {
+      listDocuments(tender.id).then(setDocs);
+    }
+  }, [tender]);
+
+  // Automatically open the document selected from Red Flags
+  useEffect(() => {
+    if (documentId && docs.length > 0) {
+      const selectedDoc = docs.find((d) => d.id === documentId);
+
+      if (selectedDoc) {
+        setOpen(selectedDoc);
+      }
+    }
+  }, [documentId, docs]);
+
+  useEffect(() => {
+    return () => {
+      Object.values(previewUrls).forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [previewUrls]);
 
   const check = async (d: ScrutinyDocument) => {
-    const saved = await validateDocument(d.id);
-    setDocs((all) => all.map((x) => (x.id === saved.id ? saved : x)));
-    setOpen(saved);
+    try {
+      const saved = await validateDocument(d.id);
+      setDocs((all) => all.map((x) => x.id === saved.id ? saved : x));
+      setOpen(saved);
+    } catch {
+      setError('Unable to validate this document.');
+    }
   };
+
   const upload = async () => {
     if (!tender || !file) return;
-    const d = await uploadDocument(tender.id, file, docType || 'Other');
-    setDocs((all) => [...all, d]);
-    setUploadOpen(false); setFile(null); setDocType('');
+
+    setError('');
+
+    if (!file.name.toLowerCase().endsWith('.pdf')) {
+      setError('Only PDF files are allowed.');
+      return;
+    }
+
+    if (tender.portal === 'GeM' && file.size > 5 * 1024 * 1024) {
+      setError('GeM PDF file size must not exceed 5 MB.');
+      return;
+    }
+
+    try {
+      const d = await uploadDocument(tender.id, file, docType || 'Other');
+
+      const url = URL.createObjectURL(file);
+
+      setPreviewUrls((all) => ({
+        ...all,
+        [d.id]: url,
+      }));
+
+      setDocs((all) => [...all, d]);
+      setUploadOpen(false);
+      setFile(null);
+      setDocType('');
+      setOpen(d);
+    } catch {
+      setError('Upload failed. Please try again.');
+    }
   };
 
   const columns: ColumnDef<ScrutinyDocument>[] = [
-    { header: 'Document', accessor: (d) => <div><p className="font-medium text-gray-900">{d.name}</p><p className="text-xs text-gray-500">{d.docType} · v{d.version} · {(d.sizeKb / 1024).toFixed(1)} MB</p></div> },
-    { header: 'Uploaded', accessor: (d) => <span className="text-xs text-gray-500">{d.uploadedBy}<br />{fmtDate(d.uploadedAt)}</span> },
-    { header: 'Result', accessor: (d) => <Badge status={STATE[d.validation].label} variant={STATE[d.validation].variant} /> },
-    { header: '', accessor: (d) => <Button size="sm" variant="secondary" icon={ShieldCheck} onClick={() => check(d)}>Check</Button> },
+    {
+      header: 'Document',
+      accessor: (d) => (
+        <div>
+          <p className="font-medium text-gray-900">{d.name}</p>
+          <p className="text-xs text-gray-500">
+            {d.docType} · v{d.version} · {(d.sizeKb / 1024).toFixed(1)} MB
+          </p>
+        </div>
+      ),
+    },
+    {
+      header: 'Uploaded',
+      accessor: (d) => (
+        <span className="text-xs text-gray-500">
+          {d.uploadedBy}
+          <br />
+          {fmtDate(d.uploadedAt)}
+        </span>
+      ),
+    },
+    {
+      header: 'Result',
+      accessor: (d) => (
+        <Badge status={STATE[d.validation].label} variant={STATE[d.validation].variant} />
+      ),
+    },
+    {
+      header: '',
+      accessor: (d) => (
+        <Button
+          size="sm"
+          variant="secondary"
+          icon={ShieldCheck}
+          onClick={() => check(d)}
+        >
+          Check
+        </Button>
+      ),
+    },
   ];
 
   return (
     <div className="space-y-5">
-      <PageHeader path="validator" actions={<Button icon={Upload} onClick={() => setUploadOpen(true)}>Upload document</Button>} />
-      <Table columns={columns} data={docs} keyExtractor={(d) => d.id} onRowClick={setOpen} emptyMessage="No documents uploaded for this tender" />
-      <TodoNote items={[
-        'Backend rules: PDF only, size limit per portal (GeM 5 MB), readable text (not a blank scan), page count, password-protected files.',
-        'Read the tender number / company name inside the PDF and compare with the tender and the company profile.',
-        'Show the PDF next to the check results (split view).',
-      ]} />
+      <PageHeader
+        path="validator"
+        actions={
+          <Button icon={Upload} onClick={() => setUploadOpen(true)}>
+            Upload document
+          </Button>
+        }
+      />
 
-      <Modal open={!!open} onClose={() => setOpen(null)} title={open?.name} size="lg">
+      <Table
+        columns={columns}
+        data={docs}
+        keyExtractor={(d) => d.id}
+        onRowClick={setOpen}
+        emptyMessage="No documents uploaded for this tender"
+      />
+
+      {/* Validation result and PDF preview */}
+      <Modal
+        open={!!open}
+        onClose={() => setOpen(null)}
+        title={open?.name}
+        size="lg"
+      >
         {open && (
-          <ul className="space-y-2">
-            {open.checks.length === 0 && <li className="text-sm text-gray-500">Not checked yet - click Check.</li>}
-            {open.checks.map((c) => (
-              <li key={c.rule} className="flex items-start gap-2 text-sm">
-                {c.ok ? <CheckCircle2 size={16} className="text-success-600 mt-0.5" /> : <XCircle size={16} className="text-danger-600 mt-0.5" />}
-                <span><span className="font-medium">{c.rule}</span>{c.message && <span className="text-gray-500"> - {c.message}</span>}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="border rounded-lg p-3 min-h-[300px]">
+              <h3 className="font-semibold text-sm mb-3 flex items-center gap-2">
+                <FileText size={16} />
+                PDF Preview
+              </h3>
+
+              {previewUrls[open.id] ? (
+                <iframe
+                  src={previewUrls[open.id]}
+                  title="PDF Preview"
+                  className="w-full h-[420px] border rounded"
+                />
+              ) : (
+                <div className="flex flex-col items-center justify-center h-[250px] text-gray-500">
+                  <FileText size={35} />
+                  <p className="text-sm mt-2">PDF preview unavailable</p>
+                  <p className="text-xs">
+                    Preview is available for files uploaded in this session.
+                  </p>
+                </div>
+              )}
+            </div>
+
+            <div className="border rounded-lg p-3">
+              <h3 className="font-semibold text-sm mb-3">Validation Results</h3>
+
+              {open.checks.length === 0 ? (
+                <p className="text-sm text-gray-500">
+                  Not checked yet. Click Check to validate.
+                </p>
+              ) : (
+                <ul className="space-y-3">
+                  {open.checks.map((c) => (
+                    <li key={c.rule} className="flex items-start gap-2 text-sm">
+                      {c.ok ? (
+                        <CheckCircle2 size={17} className="text-success-600 mt-0.5" />
+                      ) : (
+                        <XCircle size={17} className="text-danger-600 mt-0.5" />
+                      )}
+
+                      <span>
+                        <span className="font-medium">{c.rule}</span>
+                        {c.message && (
+                          <span className="block text-gray-500">{c.message}</span>
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              <div className="mt-5 border-t pt-3">
+                <Badge status="Demo only" variant="warning" />
+                <p className="text-xs text-gray-500 mt-2">
+                  Text readability, page count, password protection and company
+                  name matching require future backend implementation.
+                  They are not verified by this demo.
+                </p>
+              </div>
+            </div>
+          </div>
         )}
       </Modal>
 
-      <Modal open={uploadOpen} onClose={() => setUploadOpen(false)} title="Upload document"
-        footer={<><Button variant="secondary" onClick={() => setUploadOpen(false)}>Cancel</Button><Button disabled={!file} onClick={upload}>Upload</Button></>}>
+      {/* Upload document */}
+      <Modal
+        open={uploadOpen}
+        onClose={() => {
+          setUploadOpen(false);
+          setError('');
+        }}
+        title="Upload document"
+        footer={
+          <>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setUploadOpen(false);
+                setError('');
+              }}
+            >
+              Cancel
+            </Button>
+
+            <Button disabled={!file} onClick={upload}>
+              Upload
+            </Button>
+          </>
+        }
+      >
         <div className="space-y-4">
           <div>
             <label className="label">Document type</label>
-            <input className="input" placeholder="e.g. ISO Certificate" value={docType} onChange={(e) => setDocType(e.target.value)} />
+            <input
+              className="input"
+              placeholder="e.g. ISO Certificate"
+              value={docType}
+              onChange={(e) => setDocType(e.target.value)}
+            />
           </div>
-          <FileUploadField label="File" file={file} onChange={setFile} accept=".pdf,.doc,.docx,.jpg,.png" hint="PDF preferred" />
+
+          <FileUploadField
+            label="PDF Document"
+            file={file}
+            onChange={(selectedFile) => {
+              setFile(selectedFile);
+              setError('');
+            }}
+            accept=".pdf"
+            hint={
+              tender?.portal === 'GeM'
+                ? 'PDF only · Maximum file size: 5 MB'
+                : 'PDF files only'
+            }
+          />
+
+          {error && (
+            <p className="text-sm text-red-600">{error}</p>
+          )}
         </div>
       </Modal>
     </div>
